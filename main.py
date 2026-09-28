@@ -1,3 +1,4 @@
+# Das Initiale Menü
 menu = {
     "Latte" : 5.00,
     "Espresso" : 3.00,
@@ -5,6 +6,15 @@ menu = {
 }
 
 def create_menu_screen(menu: dict) -> str:
+    """Diese Funktion wird verwendet um aus den Menü 
+    einen formatierten String zu erstellen
+
+    Args:
+        menu (dict): Das Initiale Menü wo der Preis als Value und der Name als Key vorhanden ist.
+
+    Returns:
+        str: das formatierte Menü
+    """
     keys = menu.keys()
     output = ""
     for key in keys:
@@ -13,17 +23,26 @@ def create_menu_screen(menu: dict) -> str:
 
 if __name__ == "__main__":
     while True:
+        #Anzeige von dem Menü
         print(create_menu_screen(menu))
+
+        #Eingabe Aufforderung für den Nutzer
         user_input = input("Bitte wählen Sie Ihr Getränk:\n")
         user_input = user_input.upper()
+        
+        #Hier wird die Zuordnung von der Benutzereingabe und den Schlüssel vorgenommen
         match user_input:
             case "LATTE":
-                print(f"Bitteschön Ihr Latte! Für {menu["Latte"]:.2f}€!\n")
+                item = "Latte"
             case "ESPRESSO":
-                print(f"Bitteschön Ihr Espresso! Für {menu["Espresso"]:.2f}€!\n")
+                item = "Espresso"
             case "CAPPUCCINO":
-                print(f"Bitteschön Ihr Cappuccino! Für {menu["Cappuccino"]:.2f}€!\n")
-            case "OFF":
+                item = "Cappuccino"                
+            case "OFF": #Sonderfall das Gerät soll ausgeschaltet werden
                 print("Das Gerät wird ausgeschaltet!\n")
                 break
+            case default: #Sonderfall das die Eingabe kann nicht zugeordnet werden.
+                print("Die Eingabe konnte nicht gefunden werden!\n")
+                continue
+        print(f"Bitteschön Ihr {item}! Für {menu[item]:.2f}€!\n")
   
