@@ -5,7 +5,7 @@
 menu = {
     "Latte" : 5.00,
     "Espresso" : 3.00,
-    "Cappuchina" : 4.50
+    "Cappuccino" : 4.50
 }
 
 def create_menu_screen(initial_menu: dict) -> str:
@@ -24,6 +24,45 @@ def create_menu_screen(initial_menu: dict) -> str:
     for key in keys:
         output += f"{key}: {initial_menu[key]:.2f}€\n"
     return output
+
+def payment(cost: float):
+    """Diese Funktion wird verwendet um die Bezahlung des Getränkes
+    abzuwickeln
+    
+        Args:
+            cost (float): Die Kosten des bestellten Getränkes
+    
+        Returns:
+            Gibt zurück, ob die Bezahlung erfolgreich ausgeführt wurde.
+        """
+    while cost > 0:
+        cur_pay = input(f"Sie müssen {cost:.2f}€ bezahlen: \n Bitte werfen Sie Geld ein! \n")
+        try:
+            cur_pay = float(cur_pay)
+            match cur_pay:
+                case 0.10:
+                    pass
+                case 0.20:
+                    pass
+                case 0.50:
+                    pass
+                case 1.00:
+                    pass
+                case 2.00:
+                    pass
+                case 0.00:
+                    print("Schade! Bis später!")
+                    return False
+                case _:
+                    print("Bitte eine passende Münze einwerfen!")
+                    cur_pay = 0
+
+            cost = cost - float(cur_pay)
+        except ValueError:
+            print("Bitte gib eine Zahl an!")
+    if cost != 0:
+        print(f"Hier Ihr Rückgeld von {abs(cost):.2f}€")
+    return True
 
 if __name__ == "__main__":
     while True:
@@ -48,4 +87,5 @@ if __name__ == "__main__":
             case _: #Sonderfall das die Eingabe kann nicht zugeordnet werden.
                 print("Die Eingabe konnte nicht gefunden werden!\n")
                 continue
-        print(f"Bitteschön Ihr {item}! Für {menu[item]:.2f}€!\n")
+        if payment(menu[item]):
+            print(f"Bitteschön Ihr {item}! Für {menu[item]:.2f}€!\n")
