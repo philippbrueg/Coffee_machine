@@ -3,10 +3,12 @@
 
 # Das Initiale Menü
 menu = {
-    "Latte" : 5.00,
-    "Espresso" : 3.00,
-    "Cappuccino" : 4.50
+    "Latte" : {"preis": 5.00, "water": 100, "oat_milk": 250, "coffee": 25},
+    "Espresso" : {"preis": 3.00, "water": 50, "oat_milk": 0, "coffee": 20},
+    "Cappuccino" : {"preis": 4.50, "water": 250, "oat_milk": 250, "coffee": 25}
 }
+
+muenzen = [0.10, 0.20, 0.50, 1.00, 2.00]
 
 def create_menu_screen(initial_menu: dict) -> str:
     """Diese Funktion wird verwendet um aus den Menü 
@@ -22,7 +24,7 @@ def create_menu_screen(initial_menu: dict) -> str:
     keys = initial_menu.keys()
     output = ""
     for key in keys:
-        output += f"{key}: {initial_menu[key]:.2f}€\n"
+        output += f"{key}: {initial_menu[key]["preis"]:.2f}€\n"
     return output
 
 def payment(cost: float) -> bool:
@@ -36,27 +38,16 @@ def payment(cost: float) -> bool:
             bool: Gibt zurück, ob die Bezahlung erfolgreich ausgeführt wurde.
         """
     while cost > 0:
-        cur_pay = input(f"Sie müssen {cost:.2f}€ bezahlen: \n Bitte werfen Sie Geld ein! \n Zum Abbrechen geben Sie 0 an! \n")
+        cur_pay = input(f"Sie müssen {cost:.2f}€ bezahlen: \n Bitte werfen Sie Geld ein! \n ",
+                        "Zum Abbrechen geben Sie 0 an! \n")
         try:
             cur_pay = float(cur_pay)
-            match cur_pay:
-                case 0.10:
-                    pass
-                case 0.20:
-                    pass
-                case 0.50:
-                    pass
-                case 1.00:
-                    pass
-                case 2.00:
-                    pass
-                case 0.00:
-                    print("Schade! Bis später!")
-                    return False
-                case _:
-                    print("Bitte eine passende Münze einwerfen!")
-                    cur_pay = 0
-
+            if cur_pay == 0.00:
+                print("Schade! Bis später!")
+                return False
+            if cur_pay not in muenzen:
+                print("Bitte eine passende Münze einwerfen!")
+                cur_pay = 0
             cost = cost - cur_pay
         except ValueError:
             print("Bitte gib eine Zahl an!")
@@ -71,21 +62,18 @@ if __name__ == "__main__":
 
         #Eingabe Aufforderung für den Nutzer
         user_input = input("Bitte wählen Sie Ihr Getränk:\n")
-        user_input = user_input.upper()
+        user_input = user_input.lower()
+        user_input = user_input.capitalize()
 
         #Hier wird die Zuordnung von der Benutzereingabe und den Schlüssel vorgenommen
-        match user_input:
-            case "LATTE":
-                item = "Latte"
-            case "ESPRESSO":
-                item = "Espresso"
-            case "CAPPUCCINO":
-                item = "Cappuccino"
-            case "OFF": #Sonderfall das Gerät soll ausgeschaltet werden
-                print("Das Gerät wird ausgeschaltet!\n")
-                break
-            case _: #Sonderfall das die Eingabe kann nicht zugeordnet werden.
-                print("Die Eingabe konnte nicht gefunden werden!\n")
-                continue
-        if payment(menu[item]):
-            print(f"Bitteschön Ihr {item}! Für {menu[item]:.2f}€!\n")
+        if user_input in menu:
+            item = user_input
+        elif user_input == "Off":
+            print("Das Gerät wird ausgeschaltet!\n")
+            break
+        else:
+            print("Die Eingabe konnte nicht gefunden werden!\n")
+            continue
+
+        if payment(menu[item]["preis"]):
+            print(f"Bitteschön Ihr {item}! Für {menu[item]["preis"]:.2f}€!\n")
