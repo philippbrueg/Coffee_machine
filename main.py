@@ -25,7 +25,7 @@ def create_menu_screen(initial_menu: dict) -> str:
         output += f"{key}: {initial_menu[key]:.2f}€\n"
     return output
 
-def payment(cost: float):
+def payment(cost: float) -> bool:
     """Diese Funktion wird verwendet um die Bezahlung des Getränkes
     abzuwickeln
     
@@ -33,10 +33,10 @@ def payment(cost: float):
             cost (float): Die Kosten des bestellten Getränkes
     
         Returns:
-            Gibt zurück, ob die Bezahlung erfolgreich ausgeführt wurde.
+            bool: Gibt zurück, ob die Bezahlung erfolgreich ausgeführt wurde.
         """
     while cost > 0:
-        cur_pay = input(f"Sie müssen {cost:.2f}€ bezahlen: \n Bitte werfen Sie Geld ein! \n")
+        cur_pay = input(f"Sie müssen {cost:.2f}€ bezahlen: \n Bitte werfen Sie Geld ein! \n Zum Abbrechen geben Sie 0 an! \n")
         try:
             cur_pay = float(cur_pay)
             match cur_pay:
@@ -57,7 +57,7 @@ def payment(cost: float):
                     print("Bitte eine passende Münze einwerfen!")
                     cur_pay = 0
 
-            cost = cost - float(cur_pay)
+            cost = cost - cur_pay
         except ValueError:
             print("Bitte gib eine Zahl an!")
     if cost != 0:
