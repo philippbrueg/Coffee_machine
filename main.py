@@ -1,7 +1,62 @@
 """ Dieses ist das Hauptmodul für die Nutzun der Kaffee Maschine
 """
+class Machine:
+    def __init__(self):
+        self.__water_tank = 2000
+        self.__beans = 500
+        self.__milk_tank = 1000
+        self.__cash = {"0.10": 0,
+                       "0.20": 0,
+                       "0.50": 0,
+                       "1": 0,
+                       "2": 0}
+
+    def get_water_tank(self) -> int:
+        return self.__water_tank
+
+    def get_beans(self) -> int:
+        return self.__beans
+
+    def get_milk_tank(self) -> int:
+        return self.__milk_tank
+
+    def get_cash(self) -> dict:
+        return self.__cash
+
+    def set_water (self, amount: int):
+        if self.__water_tank + amount <= 2000 and self.__water_tank + amount >= 0:
+            self.__water_tank += amount
+        else:
+            print("Wasser nicht korrekt!")
+
+    def set_beans (self, amount: int):
+        if self.__beans + amount <= 500 and self.__beans + amount >= 0:
+            self.__beans += amount
+        else:
+            print("Bohnenmenge nicht korrekt!")
+
+    def set_milk (self, amount: int):
+        if self.__milk_tank + amount <= 1000 and self.__milk_tank + amount >= 0:
+            self.__milk_tank += amount
+        else:
+            print("Milch nicht korrekt!")
+
+    def set_cash (self, coin: float, adding: bool):
+        if coin in muenzen:
+            if adding:
+                self.__cash[str(coin)] += 1
+            else:
+                if self.__cash[str(coin)] - 1 >= 0:
+                    self.__cash[str(coin)] -= 1
+                else: print("Keine Münzrückgabe möglich.")
+        else:
+            print("Bitte mögliche Münze einwerfen")
+
+
 
 # Das Initiale Menü
+coffee_machine = Machine()
+
 menu = {
     "Latte" : {"preis": 5.00, "water": 100, "oat_milk": 250, "coffee": 25},
     "Espresso" : {"preis": 3.00, "water": 50, "oat_milk": 0, "coffee": 20},
