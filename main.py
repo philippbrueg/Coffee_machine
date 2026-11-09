@@ -82,19 +82,21 @@ def create_menu_screen(initial_menu: dict) -> str:
         output += f"{key}: {initial_menu[key]["preis"]:.2f}€\n"
     return output
 
-def payment(cost: float) -> bool:
+def payment() -> bool:
     """Diese Funktion wird verwendet um die Bezahlung des Getränkes
     abzuwickeln
     
         Args:
-            cost (float): Die Kosten des bestellten Getränkes
+            item (str): Die Kosten des bestellten Getränkes
     
         Returns:
             bool: Gibt zurück, ob die Bezahlung erfolgreich ausgeführt wurde.
         """
+    cost = menu[item]["preis"]
+    input_coins = []
     while cost > 0:
-        cur_pay = input(f"Sie müssen {cost:.2f}€ bezahlen: \n Bitte werfen Sie Geld ein! \n ",
-                        "Zum Abbrechen geben Sie 0 an! \n")
+        cur_pay = input(f"""Sie müssen {cost:.2f}€ bezahlen: \nBitte werfen Sie Geld ein! \n
+Zum Abbrechen geben Sie 0 an! \n""")
         try:
             cur_pay = float(cur_pay)
             if cur_pay == 0.00:
@@ -102,15 +104,35 @@ def payment(cost: float) -> bool:
                 return False
             if cur_pay not in muenzen:
                 print("Bitte eine passende Münze einwerfen!")
-                cur_pay = 0
+                continue
+            input_coins.append(cur_pay)
             cost = cost - cur_pay
         except ValueError:
             print("Bitte gib eine Zahl an!")
     if cost != 0:
+        machine.set_beans(menu[item]["coffee"] * -1)
+        machine.set_milk(menu[item]["oat_milk"] * -1)
+        machine.set_water(menu[item]["water"] * -1)
+        for coin in range(input_coins):
+            machine.set_cash(coin,True)
         print(f"Hier Ihr Rückgeld von {abs(cost):.2f}€")
     return True
 
+def check_enough_ressources() -> bool:
+    """
+    Check if enough ressources are availbale in the coffee machine
+
+    Returns:
+        bool: True if there is enough
+    """
+    if machine.get_beans() >= menu[item]["coffee"] and machine.get_milk_tank() >= menu[item]["oat_milk"] and machine.get_water_tank() >= menu[item]["water"]:
+        return True
+    return False
+
+
+
 if __name__ == "__main__":
+    machine = Machine()
     while True:
         #Anzeige von dem Menü
         print(create_menu_screen(menu))
@@ -130,5 +152,9 @@ if __name__ == "__main__":
             print("Die Eingabe konnte nicht gefunden werden!\n")
             continue
 
-        if payment(menu[item]["preis"]):
+        if check_enough_ressources() is False:
+            print("Es sind nicht genügend Ressourcen vorhanden")
+            continue
+
+        if payment():
             print(f"Bitteschön Ihr {item}! Für {menu[item]["preis"]:.2f}€!\n")
