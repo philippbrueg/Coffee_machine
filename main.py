@@ -125,6 +125,11 @@ Zum Abbrechen geben Sie 0 an! \n""")
             cost = cost - cur_pay
         except ValueError:
             print("Bitte gib eine Zahl an!")
+    machine.set_beans(menu[item]["coffee"] * -1)
+    machine.set_milk(menu[item]["oat_milk"] * -1)
+    machine.set_water(menu[item]["water"] * -1)
+    for coin in input_coins:
+        machine.set_cash(coin,True)
     if cost != 0:
         print(f"Hier Ihr Rückgeld von {abs(cost):.2f}€")
 
@@ -145,6 +150,28 @@ def check_enough_ressources() -> bool:
     if coffee_machine.get_beans() >= menu[item]["coffee"] and coffee_machine.get_milk_tank() >= menu[item]["oat_milk"] and coffee_machine.get_water_tank() >= menu[item]["water"]:
         return True
     return False
+
+def replenish():
+    ressource = ""
+    try:
+        ressource = "milk"
+        milk = input(f"Wie viel Milch wollen Sie einfüllen? \n")
+        machine.set_milk(int(milk))
+        ressource = "beans"
+        beans = input(f"Wie viele Gramm Bohnen wollen Sie einfüllen? \n")
+        machine.set_beans(int(beans))
+        ressource = "water"
+        water = input(f"Wie viel Wasser wollen Sie einfüllen? \n")
+        machine.set_water(int(water))
+        with open(f"Output/ressource_logs/{datetime.datetime.now().strftime("%Y%m%d")}", encoding = "utf-8", mode = "a") as f:
+            f.write(f"""Uhrzeit: {datetime.datetime.now().strftime("%H:%M:%S")}
+Milch: Um {milk} erhöht auf {machine.get_milk_tank()}
+Bohnen: Um {beans} erhöht auf {machine.get_beans()}
+Wasser: Um {water} erhöht auf {machine.get_water_tank()}
+""")
+    except:
+        print(f"Bitte gib eine korrekte Menge {ressource} an!")
+    return
 
 def create_report():
     """
@@ -184,6 +211,9 @@ if __name__ == "__main__":
         elif user_input == "Off":
             print("Das Gerät wird ausgeschaltet!\n")
             break
+        elif user_input == "Auffüllen":
+            replenish()
+            continue
         elif user_input == "Report":
             create_report()
             continue
