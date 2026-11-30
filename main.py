@@ -1,5 +1,7 @@
 """ Dieses ist das Hauptmodul für die Nutzun der Kaffee Maschine
 """
+import datetime
+
 class Machine:
     def __init__(self):
         self.__water_tank = 2000
@@ -8,8 +10,8 @@ class Machine:
         self.__cash = {"0.10": 0,
                        "0.20": 0,
                        "0.50": 0,
-                       "1": 0,
-                       "2": 0}
+                       "1.0": 0,
+                       "2.0": 0}
 
     def get_water_tank(self) -> int:
         return self.__water_tank
@@ -19,9 +21,21 @@ class Machine:
 
     def get_milk_tank(self) -> int:
         return self.__milk_tank
-
+    
     def get_cash(self) -> dict:
-        return self.__cash
+        """Gibt die aktuelle Geldmenge als Summe und die einzelenen Münzen zurück
+
+        Returns:
+            dict: Rückgabe als dict mit "Summe" als Key für die Summe
+            und die Werte der Münzen für die einzelnen Münzen
+        """
+        sum = 0
+        for coin in self.__cash.keys():
+            sum += self.__cash[coin] * float(coin)
+        return {
+            "Summe": sum,
+            **self.__cash
+        }
 
     def set_water (self, amount: int):
         if self.__water_tank + amount <= 2000 and self.__water_tank + amount >= 0:
@@ -51,6 +65,8 @@ class Machine:
                 else: print("Keine Münzrückgabe möglich.")
         else:
             print("Bitte mögliche Münze einwerfen")
+
+
 
 
 
@@ -110,12 +126,13 @@ Zum Abbrechen geben Sie 0 an! \n""")
         except ValueError:
             print("Bitte gib eine Zahl an!")
     if cost != 0:
-        machine.set_beans(menu[item]["coffee"] * -1)
-        machine.set_milk(menu[item]["oat_milk"] * -1)
-        machine.set_water(menu[item]["water"] * -1)
-        for coin in range(input_coins):
-            machine.set_cash(coin,True)
         print(f"Hier Ihr Rückgeld von {abs(cost):.2f}€")
+
+    for coin in input_coins:
+        coffee_machine.set_cash(coin,True)
+    coffee_machine.set_beans(menu[item]["coffee"] * -1)
+    coffee_machine.set_milk(menu[item]["oat_milk"] * -1)
+    coffee_machine.set_water(menu[item]["water"] * -1)
     return True
 
 def check_enough_ressources() -> bool:
@@ -125,14 +142,33 @@ def check_enough_ressources() -> bool:
     Returns:
         bool: True if there is enough
     """
-    if machine.get_beans() >= menu[item]["coffee"] and machine.get_milk_tank() >= menu[item]["oat_milk"] and machine.get_water_tank() >= menu[item]["water"]:
+    if coffee_machine.get_beans() >= menu[item]["coffee"] and coffee_machine.get_milk_tank() >= menu[item]["oat_milk"] and coffee_machine.get_water_tank() >= menu[item]["water"]:
         return True
     return False
+
+def create_report():
+    """
+    Erstellt eine Report in dem Reports Ordner
+    """
+    try:
+        with open(file= f"Output/Reports/{datetime.datetime.now().strftime("%Y%m%d-%H%M%S")}report",
+                   encoding="utf-8", mode="w") as report_obj:
+            report_txt = f"""Report vom {datetime.datetime.now()}
+Es sind {coffee_machine.get_cash()["Summe"]}€ in der Maschine.
+
+Aktuelle Ressourcen: 
+    Bohnen: {coffee_machine.get_beans()}g
+    Hafermilch: {coffee_machine.get_milk_tank()}ml
+    Wasser: {coffee_machine.get_water_tank()}ml
+"""
+            report_obj.write(report_txt)
+    except IOError:
+        print("Fehler beim Erstellen der Reportdatei")
+
 
 
 
 if __name__ == "__main__":
-    machine = Machine()
     while True:
         #Anzeige von dem Menü
         print(create_menu_screen(menu))
@@ -148,6 +184,9 @@ if __name__ == "__main__":
         elif user_input == "Off":
             print("Das Gerät wird ausgeschaltet!\n")
             break
+        elif user_input == "Report":
+            create_report()
+            continue
         else:
             print("Die Eingabe konnte nicht gefunden werden!\n")
             continue
