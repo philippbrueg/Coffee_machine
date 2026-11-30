@@ -7,11 +7,11 @@ class Machine:
         self.__water_tank = 2000
         self.__beans = 500
         self.__milk_tank = 1000
-        self.__cash = {"0.10": 0,
-                       "0.20": 0,
-                       "0.50": 0,
-                       "1.0": 0,
-                       "2.0": 0}
+        self.__cash = {"0.10": 5,
+                       "0.20": 5,
+                       "0.50": 5,
+                       "1.00": 5,
+                       "2.00": 5}
 
     def get_water_tank(self) -> int:
         return self.__water_tank
@@ -40,35 +40,114 @@ class Machine:
     def set_water (self, amount: int):
         if self.__water_tank + amount <= 2000 and self.__water_tank + amount >= 0:
             self.__water_tank += amount
+            return 0
         else:
-            print("Wasser nicht korrekt!")
+            print("Wassermenge nicht korrekt!")
+            return 1
 
     def set_beans (self, amount: int):
         if self.__beans + amount <= 500 and self.__beans + amount >= 0:
             self.__beans += amount
+            return 0
         else:
             print("Bohnenmenge nicht korrekt!")
+            return 1
 
     def set_milk (self, amount: int):
         if self.__milk_tank + amount <= 1000 and self.__milk_tank + amount >= 0:
             self.__milk_tank += amount
+            return 0
         else:
             print("Milch nicht korrekt!")
+            return 1
 
     def set_cash (self, coin: float, adding: bool):
         if coin in muenzen:
             if adding:
-                self.__cash[str(coin)] += 1
+                self.__cash[f"{coin:.2f}"] += 1
             else:
-                if self.__cash[str(coin)] - 1 >= 0:
-                    self.__cash[str(coin)] -= 1
+                if self.__cash[f"{coin:.2f}" ] - 1 >= 0:
+                    self.__cash[f"{coin:.2f}" ] -= 1
                 else: print("Keine Münzrückgabe möglich.")
         else:
             print("Bitte mögliche Münze einwerfen")
 
+    def get_change(self, amount: float) -> dict | bool:
+        change = round(amount * 100)
 
 
 
+        # Münzen in die richtige Reihenfolge bringen
+        coins = sorted(((round(float(k) * 100), k) for k in self.__cash), reverse=True)
+
+        #Rekursive Lösung für die Ausgabe der einzelnen Münzen
+        def search(id: int, remaining: int) -> dict | None:
+            if remaining == 0: #Break Condition
+                return {}
+            if id == len(coins):
+                return None
+            value, key = coins[id]
+            max_count = min(self.__cash[key], remaining // value)
+            for count in range(max_count, -1, -1): # Versuche alle Kombination startend bei dem größten Münze
+                result = search(id + 1, remaining - count * value) # Was kann die nächste Münze noch sein
+                if result is not None:
+                    if count:
+                        result[key] = count 
+                    return result
+            return None
+
+        result = search(0, change) #Start vom Algo
+        
+        # Wenn keine Ausgabe gefunden wurde
+        if result is None:
+            return False
+
+        #Wenn eine möglichkeit gefunden wurde
+        for key, count in result.items():
+            self.__cash[key] -= count
+        return result
+class Logger:
+    """
+    Eine Klasse zum Loggen der einzelenne Transaktionen.
+    """
+    def __init__(self, path: str = rf"Output/ressource_logs/{datetime.datetime.now().strftime("%Y%m%d")}"):
+        self.__path = path
+
+    def log_replenish(self, milk: int, beans: int, water: int):
+        """Funktion zum loggen des Auffüllen in der replenish function.
+
+        Args:
+            milk (int): Betrag um den die Milch erhöht wird
+            beans (int): Betrag um den die Milch erhöht wird
+            water (int): Betrag um den die Milch erhöht wird
+        """
+        try:
+            with open(self.__path, encoding = "utf-8", mode = "a") as f:
+                f.write(f"""Uhrzeit: {datetime.datetime.now().strftime("%H:%M:%S")}
+Milch: Um {milk} erhöht auf {coffee_machine.get_milk_tank()}
+Bohnen: Um {beans} erhöht auf {coffee_machine.get_beans()}
+Wasser: Um {water} erhöht auf {coffee_machine.get_water_tank()}
+""")
+        except IOError:
+            print("Fehler beim Betrachten der Logfile")
+
+    def log_usage(self, milk: int, beans: int, water: int):
+        """Funktion zum loggen der Ressourcennutzung.
+
+        Args:
+            milk (int): Betrag um den die Milch vermindert wird
+            beans (int): Betrag um den die Milch vermindert wird
+            water (int): Betrag um den die Milch vermindert wird
+        """        
+        try:
+            with open(self.__path, encoding = "utf-8", mode = "a") as f:
+                f.write(f"""Uhrzeit: {datetime.datetime.now().strftime("%H:%M:%S")}
+Milch: Um {milk} vermindet auf {coffee_machine.get_milk_tank()}
+Bohnen: Um {beans} vermindet auf {coffee_machine.get_beans()}
+Wasser: Um {water} vermindet auf {coffee_machine.get_water_tank()}
+""")
+        except IOError:
+            print("Fehler beim Betrachten der Logfile")
 
 # Das Initiale Menü
 coffee_machine = Machine()
@@ -108,7 +187,8 @@ def payment() -> bool:
         Returns:
             bool: Gibt zurück, ob die Bezahlung erfolgreich ausgeführt wurde.
         """
-    cost = menu[item]["preis"]
+    price = menu[item]["preis"]
+    cost = price
     input_coins = []
     while cost > 0:
         cur_pay = input(f"""Sie müssen {cost:.2f}€ bezahlen: \nBitte werfen Sie Geld ein! \n
@@ -125,19 +205,26 @@ Zum Abbrechen geben Sie 0 an! \n""")
             cost = cost - cur_pay
         except ValueError:
             print("Bitte gib eine Zahl an!")
-    machine.set_beans(menu[item]["coffee"] * -1)
-    machine.set_milk(menu[item]["oat_milk"] * -1)
-    machine.set_water(menu[item]["water"] * -1)
-    for coin in input_coins:
-        machine.set_cash(coin,True)
-    if cost != 0:
-        print(f"Hier Ihr Rückgeld von {abs(cost):.2f}€")
 
     for coin in input_coins:
-        coffee_machine.set_cash(coin,True)
+        coffee_machine.set_cash(coin, True)
+
+
+    if cost < 0:
+        change = coffee_machine.get_change(abs(cost))
+        if change is False:
+            print("Rückgeld kann nicht zurückgegeben werden")
+            for coin in input_coins:
+                coffee_machine.set_cash(coin, False)
+                return False
+        print(f"Hier Ihr Rückgeld von {abs(cost):.2f}€")
+        for coin, count in change.items():
+            print(f"{count}x{coin}€")
+    
     coffee_machine.set_beans(menu[item]["coffee"] * -1)
     coffee_machine.set_milk(menu[item]["oat_milk"] * -1)
     coffee_machine.set_water(menu[item]["water"] * -1)
+    logger.log_usage(menu[item]["oat_milk"], menu[item]["coffee"], menu[item]["water"])
     return True
 
 def check_enough_ressources() -> bool:
@@ -152,36 +239,35 @@ def check_enough_ressources() -> bool:
     return False
 
 def replenish():
-    ressource = ""
     try:
-        ressource = "milk"
         milk = input(f"Wie viel Milch wollen Sie einfüllen? \n")
-        machine.set_milk(int(milk))
-        ressource = "beans"
+        if coffee_machine.set_milk(int(milk)) == 1:
+            milk = 0
+
         beans = input(f"Wie viele Gramm Bohnen wollen Sie einfüllen? \n")
-        machine.set_beans(int(beans))
-        ressource = "water"
+        if coffee_machine.set_beans(int(beans)) == 1:
+            beans = 0
+
         water = input(f"Wie viel Wasser wollen Sie einfüllen? \n")
-        machine.set_water(int(water))
-        with open(f"Output/ressource_logs/{datetime.datetime.now().strftime("%Y%m%d")}", encoding = "utf-8", mode = "a") as f:
-            f.write(f"""Uhrzeit: {datetime.datetime.now().strftime("%H:%M:%S")}
-Milch: Um {milk} erhöht auf {machine.get_milk_tank()}
-Bohnen: Um {beans} erhöht auf {machine.get_beans()}
-Wasser: Um {water} erhöht auf {machine.get_water_tank()}
-""")
+        if coffee_machine.set_water(int(water)) == 1:
+            water = 0
+
     except:
         print(f"Bitte gib eine korrekte Menge {ressource} an!")
-    return
+    logger.log_replenish(milk, beans, water)
 
 def create_report():
     """
     Erstellt eine Report in dem Reports Ordner
     """
     try:
-        with open(file= f"Output/Reports/{datetime.datetime.now().strftime("%Y%m%d-%H%M%S")}report",
+        with open(file= f"Output/Reports/{datetime.datetime.now().strftime("%Y%m%d-%H%M%S")}_report",
                    encoding="utf-8", mode="w") as report_obj:
             report_txt = f"""Report vom {datetime.datetime.now()}
-Es sind {coffee_machine.get_cash()["Summe"]}€ in der Maschine.
+Es sind {coffee_machine.get_cash()["Summe"]}€ in der Maschine. (Gewinn: {coffee_machine.get_cash()["Summe"] - 19})
+
+Kasse:
+    {str(coffee_machine.get_cash())}
 
 Aktuelle Ressourcen: 
     Bohnen: {coffee_machine.get_beans()}g
@@ -193,7 +279,7 @@ Aktuelle Ressourcen:
         print("Fehler beim Erstellen der Reportdatei")
 
 
-
+logger = Logger()
 
 if __name__ == "__main__":
     while True:
