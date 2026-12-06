@@ -3,6 +3,7 @@
 import datetime
 
 class Machine:
+    """Modelliert die Funktionsweise der Kaffeemaschine mithilfe ihrer Ressorcen"""
     def __init__(self):
         self.__water_tank = 2000
         self.__beans = 500
@@ -14,14 +15,29 @@ class Machine:
                        "2.00": 5}
 
     def get_water_tank(self) -> int:
+        """Gibt den aktuellen Füllstand des Wassertanks zurück.
+                
+        Returns:
+            int: Rückgabe als int mit einem Wert von 0-2000.
+        """
         return self.__water_tank
 
     def get_beans(self) -> int:
+        """Gibt den aktuellen Füllstand der Bohnen in Gramm zurück.
+                        
+        Returns:
+            int: Rückgabe als int mit einem Wert von 0-500.
+        """
         return self.__beans
 
     def get_milk_tank(self) -> int:
+        """Gibt den aktuellen Füllstand des Milchtankes zurück.
+                
+        Returns:
+            int: Rückgabe als int mit einem Wert von 0-1000.
+        """
         return self.__milk_tank
-    
+
     def get_cash(self) -> dict:
         """Gibt die aktuelle Geldmenge als Summe und die einzelenen Münzen zurück
 
@@ -29,15 +45,64 @@ class Machine:
             dict: Rückgabe als dict mit "Summe" als Key für die Summe
             und die Werte der Münzen für die einzelnen Münzen
         """
-        sum = 0
+        summe = 0
         for coin in self.__cash.keys():
-            sum += self.__cash[coin] * float(coin)
+            summe += self.__cash[coin] * float(coin)
+        #for coin in self.__cash:
+        #    summe += self.__cash[coin[0]] * float(coin[0])
         return {
-            "Summe": sum,
+            "Summe": summe,
             **self.__cash
         }
 
+    def get_change(self, amount: float) -> dict | bool:
+        """Gibt das Rückgeld für ein Produkt zurück
+            Args:
+                amount (float): Wie hoch ist das Wechselgeld.
+
+            Returns:
+                dict: Rückgabe als dict mit Münzart als Key und Item als int
+                bool: Rückgabe falls kein Wechselgeld vorhanden ist.
+            """
+        change = round(amount * 100)
+
+        # Münzen in die richtige Reihenfolge bringen
+        coins = sorted(((round(float(k) * 100), k) for k in self.__cash), reverse=True)
+
+        #Rekursive Lösung für die Ausgabe der einzelnen Münzen
+        def search(ident: int, remaining: int) -> dict | None:
+            if remaining == 0: #Break Condition
+                return {}
+            if ident == len(coins):
+                return None
+            value, key = coins[ident]
+            max_count = min(self.__cash[key], remaining // value)
+            #Versuche alle Kombination startend bei dem größten Münze
+            for count in range(max_count, -1, -1):
+                # Was kann die nächste Münze noch sein
+                result = search(ident + 1, remaining - count * value)
+                if result is not None:
+                    if count:
+                        result[key] = count
+                    return result
+            return None
+
+        result = search(0, change) #Start vom Algo
+        # Wenn keine Ausgabe gefunden wurde
+        if result is None:
+            return False
+
+        #Wenn eine möglichkeit gefunden wurde
+        for key, count in result.items():
+            self.__cash[key] -= count
+        return result
+
     def set_water (self, amount: int):
+        """Funktion zum Auffüllen des Wassertanks.
+        
+        Args:
+            amount (int): Betrag um den der Wassertank gefüllt wird.
+        """
         if self.__water_tank + amount <= 2000 and self.__water_tank + amount >= 0:
             self.__water_tank += amount
             return 0
@@ -46,6 +111,11 @@ class Machine:
             return 1
 
     def set_beans (self, amount: int):
+        """Funktion zum Auffüllen der Bohnen.
+                
+        Args:
+            amount (int): Betrag um den die Bohnen aufgefüllt werden.
+        """
         if self.__beans + amount <= 500 and self.__beans + amount >= 0:
             self.__beans += amount
             return 0
@@ -54,6 +124,11 @@ class Machine:
             return 1
 
     def set_milk (self, amount: int):
+        """Funktion zum Auffüllen des Milchtanks.
+                        
+        Args:
+            amount (int): Betrag um den die Milch gefüllt wird.
+        """
         if self.__milk_tank + amount <= 1000 and self.__milk_tank + amount >= 0:
             self.__milk_tank += amount
             return 0
@@ -62,6 +137,12 @@ class Machine:
             return 1
 
     def set_cash (self, coin: float, adding: bool):
+        """Funktion um den Kassenbestand zu verändern.
+                        
+        Args:
+            coin (float): Art der Münze deren Bestand verändert wird.
+            adding (bool): Bestimmt ob gefüllt oder ausgegeben wird.
+        """
         if coin in muenzen:
             if adding:
                 self.__cash[f"{coin:.2f}"] += 1
@@ -72,45 +153,12 @@ class Machine:
         else:
             print("Bitte mögliche Münze einwerfen")
 
-    def get_change(self, amount: float) -> dict | bool:
-        change = round(amount * 100)
-
-
-
-        # Münzen in die richtige Reihenfolge bringen
-        coins = sorted(((round(float(k) * 100), k) for k in self.__cash), reverse=True)
-
-        #Rekursive Lösung für die Ausgabe der einzelnen Münzen
-        def search(id: int, remaining: int) -> dict | None:
-            if remaining == 0: #Break Condition
-                return {}
-            if id == len(coins):
-                return None
-            value, key = coins[id]
-            max_count = min(self.__cash[key], remaining // value)
-            for count in range(max_count, -1, -1): # Versuche alle Kombination startend bei dem größten Münze
-                result = search(id + 1, remaining - count * value) # Was kann die nächste Münze noch sein
-                if result is not None:
-                    if count:
-                        result[key] = count 
-                    return result
-            return None
-
-        result = search(0, change) #Start vom Algo
-        
-        # Wenn keine Ausgabe gefunden wurde
-        if result is None:
-            return False
-
-        #Wenn eine möglichkeit gefunden wurde
-        for key, count in result.items():
-            self.__cash[key] -= count
-        return result
 class Logger:
     """
-    Eine Klasse zum Loggen der einzelenne Transaktionen.
+    Eine Klasse zum Loggen der einzelnen Transaktionen.
     """
-    def __init__(self, path: str = rf"Output/ressource_logs/{datetime.datetime.now().strftime("%Y%m%d")}"):
+    def __init__(self,
+                path: str = rf"Output/ressource_logs/{datetime.datetime.now().strftime("%Y%m%d")}"):
         self.__path = path
 
     def log_replenish(self, milk: int, beans: int, water: int):
@@ -138,7 +186,7 @@ Wasser: Um {water} erhöht auf {coffee_machine.get_water_tank()}
             milk (int): Betrag um den die Milch vermindert wird
             beans (int): Betrag um den die Milch vermindert wird
             water (int): Betrag um den die Milch vermindert wird
-        """        
+        """
         try:
             with open(self.__path, encoding = "utf-8", mode = "a") as f:
                 f.write(f"""Uhrzeit: {datetime.datetime.now().strftime("%H:%M:%S")}
@@ -220,7 +268,6 @@ Zum Abbrechen geben Sie 0 an! \n""")
         print(f"Hier Ihr Rückgeld von {abs(cost):.2f}€")
         for coin, count in change.items():
             print(f"{count}x{coin}€")
-    
     coffee_machine.set_beans(menu[item]["coffee"] * -1)
     coffee_machine.set_milk(menu[item]["oat_milk"] * -1)
     coffee_machine.set_water(menu[item]["water"] * -1)
@@ -234,26 +281,25 @@ def check_enough_ressources() -> bool:
     Returns:
         bool: True if there is enough
     """
-    if coffee_machine.get_beans() >= menu[item]["coffee"] and coffee_machine.get_milk_tank() >= menu[item]["oat_milk"] and coffee_machine.get_water_tank() >= menu[item]["water"]:
+    if (coffee_machine.get_beans() >= menu[item]["coffee"]
+     and coffee_machine.get_milk_tank() >= menu[item]["oat_milk"]
+     and coffee_machine.get_water_tank() >= menu[item]["water"]):
         return True
     return False
 
 def replenish():
-    try:
-        milk = input(f"Wie viel Milch wollen Sie einfüllen? \n")
-        if coffee_machine.set_milk(int(milk)) == 1:
-            milk = 0
+    """Füllt die Ressourcen der Machine wieder auf."""
+    milk = input("Wie viel Milch wollen Sie einfüllen? \n")
+    if coffee_machine.set_milk(int(milk)) == 1:
+        milk = 0
 
-        beans = input(f"Wie viele Gramm Bohnen wollen Sie einfüllen? \n")
-        if coffee_machine.set_beans(int(beans)) == 1:
-            beans = 0
+    beans = input("Wie viele Gramm Bohnen wollen Sie einfüllen? \n")
+    if coffee_machine.set_beans(int(beans)) == 1:
+        beans = 0
 
-        water = input(f"Wie viel Wasser wollen Sie einfüllen? \n")
-        if coffee_machine.set_water(int(water)) == 1:
-            water = 0
-
-    except:
-        print(f"Bitte gib eine korrekte Menge {ressource} an!")
+    water = input("Wie viel Wasser wollen Sie einfüllen? \n")
+    if coffee_machine.set_water(int(water)) == 1:
+        water = 0
     logger.log_replenish(milk, beans, water)
 
 def create_report():
@@ -261,10 +307,11 @@ def create_report():
     Erstellt eine Report in dem Reports Ordner
     """
     try:
-        with open(file= f"Output/Reports/{datetime.datetime.now().strftime("%Y%m%d-%H%M%S")}_report",
+        with open(file=f"Output/Reports/{datetime.datetime.now().strftime("%Y%m%d-%H%M%S")}_report",
                    encoding="utf-8", mode="w") as report_obj:
             report_txt = f"""Report vom {datetime.datetime.now()}
-Es sind {coffee_machine.get_cash()["Summe"]}€ in der Maschine. (Gewinn: {coffee_machine.get_cash()["Summe"] - 19})
+Es sind {coffee_machine.get_cash()["Summe"]}€ in der Maschine.
+(Gewinn: {coffee_machine.get_cash()["Summe"] - 19})
 
 Kasse:
     {str(coffee_machine.get_cash())}
