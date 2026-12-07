@@ -48,8 +48,7 @@ class Machine:
         summe = 0
         for coin in self.__cash.keys():
             summe += self.__cash[coin] * float(coin)
-        #for coin in self.__cash:
-        #    summe += self.__cash[coin[0]] * float(coin[0])
+
         return {
             "Summe": summe,
             **self.__cash
@@ -197,17 +196,6 @@ Wasser: Um {water} vermindet auf {coffee_machine.get_water_tank()}
         except IOError:
             print("Fehler beim Betrachten der Logfile")
 
-# Das Initiale Menü
-coffee_machine = Machine()
-
-menu = {
-    "Latte" : {"preis": 5.00, "water": 100, "oat_milk": 250, "coffee": 25},
-    "Espresso" : {"preis": 3.00, "water": 50, "oat_milk": 0, "coffee": 20},
-    "Cappuccino" : {"preis": 4.50, "water": 250, "oat_milk": 250, "coffee": 25}
-}
-
-muenzen = [0.10, 0.20, 0.50, 1.00, 2.00]
-
 def create_menu_screen(initial_menu: dict) -> str:
     """Diese Funktion wird verwendet um aus den Menü 
     einen formatierten String zu erstellen
@@ -325,10 +313,43 @@ Aktuelle Ressourcen:
     except IOError:
         print("Fehler beim Erstellen der Reportdatei")
 
+def load_menu():
+    """Diese Funktion lädt die Daten für das Menu ein. 
+    Es nutzt dabei die csv unter der Addresse Output/prices.csv
+    Es steht im Format Getränk,Preis,Wasser,Hafermilch,Caffee
+    """
+    try:
+        with open(r"Output/prices.csv", mode="r", encoding="utf-8") as f:
+            for line in f:
+                segments = line.split(",")
+                if segments[0] in menu:
+                    try:
+                        menu[segments[0]]["preis"] = float(segments[1])
+                        menu[segments[0]]["water"] = int(segments[2])
+                        menu[segments[0]]["oat_milk"] = int(segments[3])
+                        menu[segments[0]]["coffee"] = int(segments[4])
+                    except ValueError:
+                        print("Fehler bei der Konvertierung der Daten in der .csv")
+    except IOError:
+        print("Es wurde unter Output/prices.csv keine Datei mit den Preisen gefunden")
+
+
+# Das Initiale Menü
+coffee_machine = Machine()
+
+menu = {
+    "Latte" : {"preis": 5.00, "water": 100, "oat_milk": 250, "coffee": 25},
+    "Espresso" : {"preis": 3.00, "water": 50, "oat_milk": 0, "coffee": 20},
+    "Cappuccino" : {"preis": 4.50, "water": 250, "oat_milk": 250, "coffee": 25}
+}
+
+muenzen = [0.10, 0.20, 0.50, 1.00, 2.00]
+
 
 logger = Logger()
 
 if __name__ == "__main__":
+    load_menu()
     while True:
         #Anzeige von dem Menü
         print(create_menu_screen(menu))
